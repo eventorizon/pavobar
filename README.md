@@ -55,6 +55,10 @@ Run the checks from a logged-in Mac desktop with `bash Prove/verifica.sh`. They 
 
 Quit PavoBar first. Keep a backup of the old app outside the Applications folder before moving it out of the way. Build the new copy in the same location. macOS may ask you to authorize the new build again. Keep one login item. To uninstall, turn off startup at login, quit, remove the app and revoke its Accessibility entry. The bundle identifier `it.lucademarini.ventaglio` preserves the project's original internal name.
 
+If PavoBar put a missing icon back within reach, you can buy me a coffee.
+
+[![Buy me a coffee?](Media/coffee.svg)](https://buymeacoffee.com/lucadarkmah)
+
 ## Credits and license
 
 Created by [Luca De Marini](https://www.lucademarini.com/thedarkmaster/). [Coat Check](https://github.com/coreyhaines31/coatcheck) by Corey Haines and [Overhang](https://github.com/nicglazkov/overhang) by Nicholas Glazkov informed the design. Both [original notices](Crediti/) ship with the app.

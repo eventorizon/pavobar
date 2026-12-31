@@ -48,6 +48,10 @@ Dal Terminale di un Mac con sessione grafica attiva puoi eseguire `bash Prove/ve
 
 Per aggiornare, esci dall’app e conserva la versione precedente fuori da Applicazioni. Compila la nuova nello stesso percorso. macOS può richiedere nuovamente il permesso. Verifica che ci sia una sola voce di login. Per disinstallare, disattiva l’avvio al login, esci, rimuovi l’app e revoca il permesso in Accessibilità. L’identificativo `it.lucademarini.ventaglio` conserva il nome storico del progetto.
 
+Se il pavone ti ha aiutato a ritrovare un’icona, qui puoi offrirmi un caffè.
+
+[![Buy me a coffee?](Media/coffee.svg)](https://buymeacoffee.com/lucadarkmah)
+
 ## Crediti e licenza
 
 Un progetto di [Luca De Marini](https://www.lucademarini.com/thedarkmaster/). Ringraziamo Corey Haines per [Coat Check](https://github.com/coreyhaines31/coatcheck) e Nicholas Glazkov per [Overhang](https://github.com/nicglazkov/overhang). I [crediti e le licenze originali](Crediti/) sono inclusi anche nell’app.
