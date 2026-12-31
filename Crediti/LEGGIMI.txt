@@ -1,0 +1,12 @@
+PavoBar · 2026
+Realizzato per Luca De Marini in Swift con AppKit e ApplicationServices.
+
+Fonti tecniche d'ispirazione e riferimenti per la consultazione delle icone, la corrispondenza tra metadati e Accessibilità e i menu ricostruiti.
+
+Coat Check, Corey Haines · MIT, licenza inclusa
+https://github.com/coreyhaines31/coatcheck/tree/3602d940232712bb65c954152f223f7117986641
+
+Overhang, Nicholas Glazkov · MIT, licenza inclusa
+https://github.com/nicglazkov/overhang/tree/955c95caa0885d771db0791d7ff65312ee795e9a
+
+Nessuna dipendenza da Bartender o da servizi esterni.

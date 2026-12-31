@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>PavoBar</string>
+<key>CFBundleDisplayName</key><string>PavoBar</string>
+<key>CFBundleExecutable</key><string>PavoBar</string>
+<key>CFBundleIdentifier</key><string>it.lucademarini.ventaglio</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>PavoBar.icns</string>
+<key>CFBundleShortVersionString</key><string>1.1</string>
+<key>CFBundleVersion</key><string>3</string>
+<key>LSUIElement</key><true/>
+<key>CFBundleDevelopmentRegion</key><string>it</string>
+<key>CFBundleLocalizations</key><array><string>it</string></array>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSHumanReadableCopyright</key><string>© 2026 Luca De Marini</string>
+<key>NSAccessibilityUsageDescription</key><string>PavoBar usa Accessibilità per aprire i menu delle icone di stato che scegli sulla barra del Mac.</string>
+<key>NSSupportsAutomaticTermination</key><false/>
+<key>NSQuitAlwaysKeepsWindows</key><false/>
+</dict></plist>
