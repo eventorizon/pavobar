@@ -8,8 +8,8 @@
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>PavoBar.icns</string>
-<key>CFBundleShortVersionString</key><string>1.1</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>1.3</string>
+<key>CFBundleVersion</key><string>7</string>
 <key>LSUIElement</key><true/>
 <key>CFBundleDevelopmentRegion</key><string>it</string>
 <key>CFBundleLocalizations</key><array><string>it</string></array>
@@ -17,7 +17,7 @@
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSHumanReadableCopyright</key><string>© 2026 Luca De Marini</string>
-<key>NSAccessibilityUsageDescription</key><string>PavoBar usa Accessibilità per aprire i menu delle icone di stato che scegli sulla barra del Mac.</string>
+<key>NSAccessibilityUsageDescription</key><string>PavoBar usa Accessibilità per leggere i menu delle app e spostare le icone che scegli nella barra del Mac.</string>
 <key>NSSupportsAutomaticTermination</key><false/>
 <key>NSQuitAlwaysKeepsWindows</key><false/>
 </dict></plist>

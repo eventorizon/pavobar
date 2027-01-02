@@ -1,4 +1,4 @@
-# Testing PavoBar 1.1
+# Testing PavoBar 1.3
 
 ## Repeat the checks
 
@@ -11,7 +11,7 @@ codesign --verify --strict "$app"
 lipo -archs "$app/Contents/MacOS/PavoBar"
 ```
 
-The test script compiles into a temporary directory. It checks 64 combinations of available actions, 1,005 layout cases, a synthetic menu with 71 items, simulated login states, keyboard navigation and matching, displays left of the main screen and a camera cutout. The final check reads the current desktop's inventory. Counts depend on your setup. It does not choose commands from other apps or modify login items.
+The test script compiles into a temporary directory. It simulates the Accessibility prompt decision with isolated preferences, including postponement, a build change and revocation. It checks 64 combinations of available actions, 1,005 layout cases, a synthetic menu with 71 items, simulated login states, keyboard navigation and matching, displays left of the main screen and a camera cutout. The final check reads the current desktop's inventory. Counts depend on your setup. It does not choose commands from other apps or modify login items.
 
 ## Try it on your Mac
 
@@ -23,7 +23,13 @@ The test script compiles into a temporary directory. It checks 64 combinations o
 
 The installed app also supports a read-only inventory check. Run `"$HOME/Applications/PavoBar.app/Contents/MacOS/PavoBar" --verifica`. When run in Terminal, macOS may apply a different Accessibility permission than when you open the app in Finder. Check the actual menu before drawing conclusions.
 
-## What we observed
+## Release checks
+
+On a clean account, postpone the first Accessibility request and reopen the same build. Check that the app skips the automatic request. Use **Abilita i menu…** to grant access and reopen the menu. The system controls dialog visibility. Test **Mantieni nella barra** on an unlocked item with room to move, then **Raccogli nel pavone** on the same item. Check that the original icon responds. These steps require a person at the Mac.
+
+The [optional updater tests](Aggiornamenti/README.md) are separate from the default build.
+
+## Historical observations from 1.1
 
 | Check | Result |
 | --- | --- |

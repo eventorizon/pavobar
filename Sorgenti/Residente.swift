@@ -4,6 +4,9 @@ import ServiceManagement
 // L'unica istanza residente conserva pulsante e separatore. I modelli AX,
 // i menu delle altre app e la griglia si creano solo su richiesta.
 final class Resident:NSObject,NSMenuDelegate {
+    #if PAVOBAR_SPARKLE
+    var updates:Updates?
+    #endif
     private let fold:Fold
     private let menu=NSMenu(title:"PavoBar")
     private var grid:Panel?
@@ -55,6 +58,10 @@ final class Resident:NSObject,NSMenuDelegate {
         let trusted=AXIsProcessTrusted()
         let items=Inventory.list(NSScreen.screens.map(Strip.forScreen),trusted:trusted,light:true)
         let contents=MenuContents { [weak self] intent in self?.receive(intent) }
+        #if PAVOBAR_SPARKLE
+        contents.updates=updates
+        #endif
+        contents.dividerID=fold.dividerID
         contents.populate(menu,items:items,folded:fold.folded,problem:message ?? fold.problem,trusted:trusted,startup:Self.startupStatus)
         message=nil
     }
@@ -84,7 +91,15 @@ final class Resident:NSObject,NSMenuDelegate {
         reopen()
     }
     private func run(_ intent:Intent) {
+        guard !fold.busy else {return}
         switch intent {
+        case .position(let item,let pin):
+            grid?.close()
+            fold.move(item,toBar:pin) { [weak self] error in
+                if let error {self?.feedback(error)}
+                else if pin {self?.run(.indicate(item))}
+                else if self?.fold.requested==false {self?.feedback("Icona raccolta. Attiva Barra compatta per nasconderla.")}
+            }
         case .grid: showGrid()
         case .quit: NSApp.terminate(nil)
         case .toggle: fold.change(!fold.folded)
@@ -187,14 +202,13 @@ final class Resident:NSObject,NSMenuDelegate {
         defer{inDialog=false}
         let dialog=NSAlert()
         dialog.messageText="Abilita i menu delle app"
-        dialog.informativeText="In Privacy e sicurezza → Accessibilità, abilita PavoBar. Se il consenso alla versione precedente non basta, rimuovi con − la vecchia voce Ventaglio o PavoBar e aggiungi PavoBar con + dalla cartella Applicazioni del tuo utente. Poi fai clic sul pavone. Non serve registrare lo schermo."
+        dialog.informativeText="PavoBar usa Accessibilità per leggere i menu delle app e spostare le icone che scegli. Puoi continuare con funzioni ridotte.\n\nSe non compare la richiesta di macOS, apri Impostazioni e attiva PavoBar. Se dopo un aggiornamento è già attiva ma i comandi mancano, rimuovi solo la vecchia voce con − e aggiungi la copia corrente con +. Poi riapri il menu del pavone."
         dialog.addButton(withTitle:"Richiedi accesso")
         dialog.addButton(withTitle:"Apri Impostazioni")
         dialog.addButton(withTitle:"Più tardi")
         let answer=dialog.runModal()
         if answer == .alertFirstButtonReturn {
-            let key=kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-            _=AXIsProcessTrustedWithOptions([key:true] as CFDictionary)
+            AccessibilityPrompt.systemRequest()
         } else if answer == .alertSecondButtonReturn, let u=URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(u)
         }
@@ -204,13 +218,14 @@ final class Resident:NSObject,NSMenuDelegate {
         defer {inDialog=false}
         let alert=NSAlert()
         alert.messageText="Le icone di PavoBar"
-        alert.informativeText="Fai clic sulla coda del pavone e porta il puntatore sul nome di un’app. I comandi disponibili si aprono accanto al nome. Alcune app permettono solo di aprire la finestra principale.\n\nPer tenere un’icona sulla barra, disattiva «Barra compatta». Con ⌘ trascina l’icona a destra della linea, oppure sposta la linea. Lasciala a sinistra di PavoBar. Poi riattiva «Barra compatta».\n\n«Cerca nelle icone» apre la griglia. Esc chiude la griglia. «Esci da PavoBar» restituisce lo spazio a macOS."
+        alert.informativeText="Fai clic sulla coda del pavone e porta il puntatore sul nome di un’app. I comandi disponibili si aprono accanto al nome. Alcune app permettono solo di aprire la finestra principale.\n\nScegli «Mantieni nella barra» nel sottomenu dell’app. Per annullare, cerca l’app in «Visibili nella barra» e scegli «Raccogli nel pavone».\n\nSe non c’è spazio o l’app impedisce lo spostamento, disattiva «Barra compatta». Con ⌘ trascina l’icona a destra della linea, oppure sposta la linea. Lasciala a sinistra di PavoBar. Poi riattiva «Barra compatta».\n\n«Cerca nelle icone» apre la griglia. Esc chiude la griglia. «Esci da PavoBar» restituisce lo spazio a macOS."
         alert.addButton(withTitle:"Ho capito")
         alert.runModal()
     }
     private func showGrid() {
         guard grid==nil else {return}
         let p=Panel()
+        p.dividerID=fold.dividerID
         grid=p
         p.onDismiss={ [weak self] in self?.grid=nil }
         p.onIntent={ [weak self] intent in self?.receive(intent) }

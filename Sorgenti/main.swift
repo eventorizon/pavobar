@@ -71,6 +71,12 @@ final class PavoBar:NSObject,NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification:Notification) {
         if verifying { verify() }
         resident=Resident(fold:Fold())
+        AccessibilityPrompt.onLaunch()
+        #if PAVOBAR_SPARKLE
+        let updates=Updates()
+        resident?.updates=updates
+        updates.start()
+        #endif
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool) -> Bool {
         resident?.reopen()

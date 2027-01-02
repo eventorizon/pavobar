@@ -4,6 +4,25 @@ import AppKit
     static func main() {
         let app=NSApplication.shared
         _=app.setActivationPolicy(.prohibited)
+        let suite="PavoBar.Tests."+UUID().uuidString
+        let defaults=UserDefaults(suiteName:suite)!
+        var prompts=0
+        func start(_ build:String,_ trusted:Bool) {
+            AccessibilityPrompt.offer(build:build,defaults:defaults,trusted:{trusted},prompt:{prompts+=1})
+        }
+        start("7",true)
+        start("",false)
+        precondition(prompts==0)
+        start("7",false)
+        start("7",false)
+        precondition(prompts==1)
+        start("8",false)
+        precondition(prompts==2)
+        start("8",true)
+        start("8",false)
+        precondition(prompts==3)
+        defaults.removePersistentDomain(forName:suite)
+        print("OK richiesta Accessibilità simulata, rinvio, cambio build e revoca")
         verifyRouting()
         print("OK 64 combinazioni accesso, visibilità, menu, destinazione")
         let top=TopZone(.init(x:0,y:0,width:1512,height:982),664)
@@ -24,6 +43,27 @@ import AppKit
             StatusWindow(id:n,pid:1,owner:owner,frame:NSRect(x:x,y:y,width:width,height:h),shown:active)
         }
         let ws=[row(1,1450),row(2,-4319,24,0,37,false),row(3,817),row(4,848),row(5,0,30,0,37,false),row(6,11,490,0,300),row(7,1430,32,36,23),row(8,0,1512,0,982,false),row(9,-3894,5006,0,37,false),row(10,-150),row(11,1380,17,0,37,true,"Bartender 5")]
+        let dividerBox=row(80,1138,18).frame
+        let hidden=row(81,-2965,26,0,37,false).frame
+        let exposed=row(82,1156).frame
+        precondition(Position.side(hidden,row(83,-2909,4102).frame)==false)
+        precondition(Position.side(exposed,dividerBox)==true && Position.side(dividerBox,dividerBox)==nil)
+        precondition(Position.fits(row(81,1112,26).frame,dividerBox,strip:laptop,menuEnd:400,toBar:true))
+        precondition(Position.fits(exposed,dividerBox,strip:laptop,menuEnd:400,toBar:false))
+        precondition(!Position.fits(exposed,dividerBox,strip:laptop,menuEnd:400,toBar:true))
+        precondition(!Position.fits(hidden,dividerBox,strip:laptop,menuEnd:400,toBar:true))
+        precondition(!Position.fits(row(84,843).frame,dividerBox,strip:laptop,menuEnd:400,toBar:true))
+        precondition(!Position.fits(row(85,1090).frame,dividerBox,strip:laptop,menuEnd:1100,toBar:true))
+        precondition(!Position.fits(row(86,983,26,400).frame,dividerBox,strip:laptop,menuEnd:400,toBar:true))
+        let topRow:[String:Any]=[kCGWindowBounds as String:exposed.dictionaryRepresentation,
+            kCGWindowOwnerPID as String:pid_t(1),kCGWindowNumber as String:CGWindowID(82)]
+        let probe=row(82,1156)
+        var cover=topRow
+        cover[kCGWindowNumber as String]=91
+        let point=CGPoint(x:probe.x,y:probe.frame.midY)
+        precondition(Position.exposed(probe,at:point,rows:[topRow]))
+        precondition(!Position.exposed(probe,at:point,rows:[cover,topRow]))
+        print("OK lati del separatore, ostacoli, notch, menu attivo e finestre sovrapposte")
         let a=locate(ws,strips:[laptop])
         precondition(a.map{$0.win.id} == [2,10,3,4,1])
         precondition(a.filter(\.inBar).map{$0.win.id} == [4,1])

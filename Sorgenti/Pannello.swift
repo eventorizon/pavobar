@@ -27,6 +27,7 @@ final class Panel: NSObject, NSSearchFieldDelegate {
     var ending = false
     var marker: Marker?
     var isPreview = false
+    var dividerID:CGWindowID?
     var onIntent:((Intent)->Void)?
     var onDismiss:(()->Void)?
 

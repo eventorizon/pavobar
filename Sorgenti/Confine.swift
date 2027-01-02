@@ -96,6 +96,45 @@ final class Fold {
         image.accessibilityDescription="PavoBar"
         return image
     }
+    var dividerID:CGWindowID? {
+        guard let n=divider?.button?.window?.windowNumber,n>0 else {return nil}
+        return CGWindowID(exactly:n)
+    }
+    private(set) var busy=false
+    func move(_ item:StatusItem,toBar:Bool,done:@escaping(String?)->Void) {
+        guard !busy,!stopped,let id=dividerID,let line=divider,
+              let front=NSWorkspace.shared.frontmostApplication?.processIdentifier else {return}
+        guard AXIsProcessTrusted(),CGPreflightPostEventAccess() else {done("Abilita Accessibilità per PavoBar.");return}
+        // Mostra il separatore senza toccare la preferenza di compattezza.
+        busy=true
+        ticket+=1
+        let key=ticket
+        line.length=12
+        line.button?.title="│"
+        folded=false
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.32) { [weak self] in
+            guard let s=self,!s.stopped else {return}
+            guard s.ticket==key else {s.busy=false;done("Schermo cambiato. Riprova.");return}
+            let error=Position.drag(item,dividerID:id,toBar:toBar,front:front)
+            DispatchQueue.main.asyncAfter(deadline:.now()+(error==nil ? 0.4 : 0)) {
+                guard !s.stopped else {return}
+                s.arrange()
+                let check=s.ticket
+                DispatchQueue.main.asyncAfter(deadline:.now()+1.05) {
+                    s.busy=false
+                    guard !s.stopped else {return}
+                    if let error {done(error);return}
+                    guard check==s.ticket,let icon=Target.locateAgain(item),let d=Position.divider(id),
+                          Position.side(icon.frame,d.frame)==toBar,
+                          (!toBar || Target.visible(item) != nil),
+                          (!s.requested || (s.folded && (toBar || Target.visible(item)==nil))) else {
+                        done("Posizione non confermata. Controlla la barra o usa ⌘ e trascina.");return
+                    }
+                    done(nil)
+                }
+            }
+        }
+    }
     func change(_ compact:Bool) {
         prefs.set(compact,forKey:"FoldMenu")
         arrange()

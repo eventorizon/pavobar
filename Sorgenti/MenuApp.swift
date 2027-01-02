@@ -52,6 +52,7 @@ enum Intent {
     case quit
     case help
     case leaveDivider
+    case position(StatusItem,Bool)
 }
 
 // L'oggetto vive soltanto per la durata del menu, senza elenco memorizzato su disco.
@@ -62,6 +63,7 @@ final class Choices: NSObject, NSMenuDelegate {
     private(set) var mirrored=0
     private(set) var matched=false
     private(set) var hasWindow=false
+    var dividerID:CGWindowID?
     init(_ item:StatusItem, send:@escaping (Intent)->Void) {
         self.item=item
         self.send=send
@@ -78,6 +80,15 @@ final class Choices: NSObject, NSMenuDelegate {
         }
         let visible=locate([live],strips:NSScreen.screens.map(Strip.forScreen)).first?.inBar == true
         let trusted=AXIsProcessTrusted()
+        if !item.system,let d=Position.divider(dividerID),let inBar=Position.side(live.frame,d.frame) {
+            let pin = !inBar
+            if trusted {
+                menu.operation(Position.command(pin),sign:pin ? "pin" : "pin.slash") { [send,item] in send(.position(item,pin)) }
+            } else {
+                menu.operation("Abilita Accessibilità per spostare…",sign:"pin") { [send] in send(.consent) }
+            }
+            menu.gap()
+        }
         let status=Target.resolve(item)
         var copied=[NSMenuItem]()
         if case .matched(let e)=status {
@@ -161,6 +172,10 @@ enum Startup {
 }
 
 final class MenuContents {
+    #if PAVOBAR_SPARKLE
+    var updates:Updates?
+    #endif
+    var dividerID:CGWindowID?
     let send:(Intent)->Void
     init(_ send:@escaping (Intent)->Void) { self.send=send }
     func populate(_ menu:NSMenu, items:[StatusItem], folded:Bool, problem:String?, trusted:Bool, startup:Startup?=nil) {
@@ -200,6 +215,9 @@ final class MenuContents {
             let item=menu.operation(status.title) { [send] in send(.startup) }
             item.state = status == .enabled ? .on : status == .approval ? .mixed : .off
         }
+        #if PAVOBAR_SPARKLE
+        updates?.add(to:menu)
+        #endif
         menu.operation("Come organizzare la barra…",sign:"questionmark.circle") { [send] in send(.help) }
         menu.gap()
         menu.operation("Esci da PavoBar",sign:"power",key:"q") { [send] in send(.quit) }
@@ -210,6 +228,7 @@ final class MenuContents {
             row.image=item.menuIcon
             row.toolTip=item.name+" · "+item.subtitle
             let commands=Choices(item,send:send)
+            commands.dividerID=dividerID
             let sub=NSMenu(title:item.name)
             sub.autoenablesItems=false
             sub.heading("Lettura del menu…")

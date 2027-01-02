@@ -8,6 +8,7 @@ extension Panel {
     func options(_ item:StatusItem, event:NSEvent? = nil) {
         guard !isPreview,!ending,!shownMenu,let tile=tiles.first(where:{$0.item.key==item.key}) else {return}
         let choices=Choices(item) { [weak self] intent in self?.onIntent?(intent) }
+        choices.dividerID=dividerID
         let menu=NSMenu(title:item.name)
         choices.provide(menu)
         shownMenu=true
